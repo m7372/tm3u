@@ -141,6 +141,7 @@ public class ChannelsActivity extends Activity {
                         public void run() {
                             prog.setVisibility(View.GONE);
                             status.setText("تعذر تحميل القائمة: " + e.getMessage() + "  — تأكد من الرابط واضغط (تحديث القائمة)");
+                            if (e instanceof Py.Output) MainActivity.showOutput(ChannelsActivity.this, pl.name, ((Py.Output) e).text);
                         }
                     });
                 }

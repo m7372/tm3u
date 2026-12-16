@@ -88,9 +88,10 @@ public class Loader {
             try {
                 if (Playlist.XTREAM.equals(p.type)) generate(p, cache, true);
                 else if (Playlist.STALKER.equals(p.type)) generate(p, cache, false);
+                else if (Playlist.PY.equals(p.type)) Py.generate(ctx, p, cache);
                 else download(p.url, cache);
             } catch (Exception e) {
-                if (!cache.exists() || cache.length() == 0) throw e;
+                if (e instanceof Py.Output || !cache.exists() || cache.length() == 0) throw e;
             }
         }
         InputStream in = new FileInputStream(cache);

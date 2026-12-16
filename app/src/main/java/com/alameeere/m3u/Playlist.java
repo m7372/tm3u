@@ -4,7 +4,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 public class Playlist {
-    public static final String M3U = "m3u", XTREAM = "xtream", STALKER = "stalker", LINK = "url";
+    public static final String M3U = "m3u", XTREAM = "xtream", STALKER = "stalker", LINK = "url", PY = "py";
     public String id;
     public String name;
     public String url;
@@ -44,6 +44,7 @@ public class Playlist {
         if (XTREAM.equals(type)) return "XTREAM";
         if (STALKER.equals(type)) return "STALKER";
         if (LINK.equals(type)) return "رابط";
+        if (PY.equals(type)) return "PYTHON";
         return "M3U";
     }
 
@@ -51,6 +52,7 @@ public class Playlist {
         if (XTREAM.equals(type)) return url + "  ·  " + user;
         if (STALKER.equals(type)) return url + "  ·  " + mac;
         if (isLocal()) return "ملف محلي من الجهاز";
+        if (PY.equals(type) && !url.startsWith("http")) return "ملف بايثون من الجهاز";
         return url;
     }
 

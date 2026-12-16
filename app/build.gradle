@@ -1,4 +1,7 @@
-plugins { id 'com.android.application' }
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
 
 def vc = (System.getenv('VERSION_CODE') ?: '1') as int
 
@@ -49,6 +52,16 @@ android {
     lint {
         abortOnError false
         checkReleaseBuilds false
+    }
+}
+
+// Python inside the app (runs the user's .py files)
+chaquopy {
+    defaultConfig {
+        version = "3.11"
+        pip {
+            install "requests"
+        }
     }
 }
 
