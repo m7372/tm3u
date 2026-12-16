@@ -1,18 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent" android:layout_height="wrap_content"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
     android:layoutDirection="rtl" android:orientation="vertical" android:padding="20dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:text="اسم القائمة" android:textColor="@color/gold" android:textSize="14sp" />
-    <EditText android:id="@+id/dName" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="مثال: قنوات الرياضة"
-        android:inputType="text" android:singleLine="true" android:textColor="#FFFFFF" android:textColorHint="#666666" />
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="14dp"
-        android:text="رابط M3U أو ملف من الجهاز" android:textColor="@color/gold" android:textSize="14sp" />
-    <EditText android:id="@+id/dUrl" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="http://..."
-        android:inputType="textUri" android:singleLine="true" android:textColor="#FFFFFF"
-        android:textColorHint="#666666" android:textDirection="ltr" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/gold" android:textSize="14sp" android:text="الاسم" />
+    <EditText android:id="@+id/dName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="مثال: قنوات الرياضة" android:inputType="text" android:singleLine="true" android:textColor="#FFFFFF" android:textColorHint="#666666" />
+    <TextView android:id="@+id/lUrl" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/gold" android:textSize="14sp" android:text="الرابط" />
+    <EditText android:id="@+id/dUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="http://..." android:inputType="textUri" android:singleLine="true" android:textColor="#FFFFFF" android:textColorHint="#666666" android:textDirection="ltr" />
+    <TextView android:id="@+id/lUser" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/gold" android:textSize="14sp" android:text="اسم المستخدم (Username)" />
+    <EditText android:id="@+id/dUser" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="username" android:inputType="text" android:singleLine="true" android:textColor="#FFFFFF" android:textColorHint="#666666" android:textDirection="ltr" />
+    <TextView android:id="@+id/lPass" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/gold" android:textSize="14sp" android:text="كلمة المرور (Password)" />
+    <EditText android:id="@+id/dPass" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="password" android:inputType="text" android:singleLine="true" android:textColor="#FFFFFF" android:textColorHint="#666666" android:textDirection="ltr" />
+    <TextView android:id="@+id/lMac" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/gold" android:textSize="14sp" android:text="عنوان الماك (MAC)" />
+    <EditText android:id="@+id/dMac" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:background="@drawable/edit" android:hint="00:1A:79:XX:XX:XX" android:inputType="textCapCharacters" android:singleLine="true" android:textColor="#FFFFFF" android:textColorHint="#666666" android:textDirection="ltr" />
     <Button android:id="@+id/dPick" style="@style/Btn" android:layout_width="match_parent"
-        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="اختيار ملف M3U من الجهاز" />
+        android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="اختيار ملف M3U من الجهاز" />
 </LinearLayout>
+</ScrollView>

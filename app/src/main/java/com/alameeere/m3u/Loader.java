@@ -35,6 +35,18 @@ public class Loader {
     }
 
     public static Result load(Context ctx, Playlist p, boolean force) throws Exception {
+        if (Playlist.LINK.equals(p.type)) {
+            Result r = new Result();
+            Channel c = new Channel();
+            c.name = p.name;
+            c.group = p.name;
+            c.url = p.url;
+            r.all.add(c);
+            List<Channel> g = new ArrayList<>();
+            g.add(c);
+            r.groups.put(c.group, g);
+            return r;
+        }
         if (p.isLocal()) {
             InputStream in;
             if (p.url.startsWith("content:")) in = ctx.getContentResolver().openInputStream(Uri.parse(p.url));
@@ -47,13 +59,27 @@ public class Loader {
                 && System.currentTimeMillis() - cache.lastModified() < CACHE_MS;
         if (force || !fresh) {
             try {
-                download(p.url, cache);
+                if (Playlist.XTREAM.equals(p.type)) generate(p, cache, true);
+                else if (Playlist.STALKER.equals(p.type)) generate(p, cache, false);
+                else download(p.url, cache);
             } catch (Exception e) {
                 if (!cache.exists() || cache.length() == 0) throw e;
             }
         }
         InputStream in = new FileInputStream(cache);
         try { return parse(in); } finally { in.close(); }
+    }
+
+    private static void generate(Playlist p, File dest, boolean xtream) throws Exception {
+        File tmp = new File(dest.getPath() + ".tmp");
+        try {
+            if (xtream) Xtream.write(p, tmp); else Stalker.write(p, tmp);
+        } catch (Exception e) {
+            tmp.delete();
+            throw e;
+        }
+        dest.delete();
+        if (!tmp.renameTo(dest)) throw new IOException("تعذر حفظ القائمة");
     }
 
     private static void download(String url, File dest) throws IOException {

@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
     private TextView count;
     private List<Playlist> items = new ArrayList<>();
     private final PlAdapter adapter = new PlAdapter();
-    private EditText dlgName, dlgUrl;
+    private EditText dlgName, dlgUrl, dlgUser, dlgPass, dlgMac;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -51,9 +51,10 @@ public class MainActivity extends Activity {
         list.setOnItemLongClickListener(new AdapterView.OnItemLongClickListener() {
             public boolean onItemLongClick(AdapterView<?> p, View v, int pos, long id) { options(pos); return true; }
         });
-        findViewById(R.id.btnAdd).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { edit(null); }
-        });
+        addTile(R.id.tM3u, Playlist.M3U);
+        addTile(R.id.tXtream, Playlist.XTREAM);
+        addTile(R.id.tStalker, Playlist.STALKER);
+        addTile(R.id.tLink, Playlist.LINK);
         findViewById(R.id.btnUpdate).setOnClickListener(new View.OnClickListener() {
             public void onClick(View v) { Updater.check(MainActivity.this, false); }
         });
@@ -64,14 +65,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         reload();
-        if (items.isEmpty()) findViewById(R.id.btnAdd).requestFocus();
+        if (items.isEmpty()) findViewById(R.id.tM3u).requestFocus();
         else list.requestFocus();
     }
 
     private void reload() {
         items = Store.load(this);
         adapter.notifyDataSetChanged();
-        count.setText("قوائمي (" + items.size() + " / " + Store.MAX + ")");
+        count.setText(items.size() + " / " + Store.MAX);
     }
 
     @Override
@@ -83,18 +84,36 @@ public class MainActivity extends Activity {
         return super.onKeyDown(k, e);
     }
 
+    private void addTile(int id, final String type) {
+        findViewById(id).setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { edit(null, type); }
+        });
+    }
+
     private void open(Playlist p) {
+        if (Playlist.LINK.equals(p.type)) {
+            try {
+                Loader.Result r = Loader.load(this, p, false);
+                Repo.playlist = p;
+                Repo.result = r;
+                Repo.playList = r.all;
+                Repo.playIndex = 0;
+                Repo.playTitle = p.name;
+                startActivity(new Intent(this, PlayerActivity.class));
+            } catch (Exception e) { Util.toast(this, "تعذر فتح الرابط"); }
+            return;
+        }
         startActivity(new Intent(this, ChannelsActivity.class).putExtra("id", p.id));
     }
 
     private void options(final int pos) {
         final Playlist p = items.get(pos);
-        String[] o = {"فتح", "تعديل الاسم / الرابط", "نسخ الرابط", "تحديث القائمة من السيرفر", "حذف"};
+        String[] o = {"فتح", "تعديل", "نسخ الرابط", "تحديث القائمة من السيرفر", "حذف"};
         new AlertDialog.Builder(this, Util.DLG).setTitle(p.name).setItems(o, new DialogInterface.OnClickListener() {
             public void onClick(DialogInterface d, int w) {
                 if (w == 0) open(p);
-                else if (w == 1) edit(p);
-                else if (w == 2) Util.copy(MainActivity.this, p.url);
+                else if (w == 1) edit(p, p.type);
+                else if (w == 2) Util.copy(MainActivity.this, p.shareText());
                 else if (w == 3) { Loader.cacheFile(MainActivity.this, p).delete(); if (Repo.playlist != null && p.id.equals(Repo.playlist.id)) Repo.result = null; open(p); }
                 else confirmDelete(pos);
             }
@@ -121,47 +140,92 @@ public class MainActivity extends Activity {
         if (url != null && url.startsWith(prefix)) new File(Uri.parse(url).getPath()).delete();
     }
 
-    private void edit(final Playlist p) {
+    private void edit(final Playlist p, final String type) {
         if (p == null && items.size() >= Store.MAX) { Util.toast(this, "وصلت الحد الأقصى (" + Store.MAX + " قائمة)"); return; }
         View v = LayoutInflater.from(this).inflate(R.layout.dialog_edit, null);
         dlgName = (EditText) v.findViewById(R.id.dName);
         dlgUrl = (EditText) v.findViewById(R.id.dUrl);
-        if (p != null) { dlgName.setText(p.name); dlgUrl.setText(p.url); }
-        v.findViewById(R.id.dPick).setOnClickListener(new View.OnClickListener() {
-            public void onClick(View x) { pick(); }
+        dlgUser = (EditText) v.findViewById(R.id.dUser);
+        dlgPass = (EditText) v.findViewById(R.id.dPass);
+        dlgMac = (EditText) v.findViewById(R.id.dMac);
+        TextView lUrl = (TextView) v.findViewById(R.id.lUrl);
+        boolean x = Playlist.XTREAM.equals(type), st = Playlist.STALKER.equals(type), ln = Playlist.LINK.equals(type);
+        String title;
+        if (x) { title = "اشتراك Xtream"; lUrl.setText("رابط السيرفر (مع البورت)"); dlgUrl.setHint("http://server.com:8080"); }
+        else if (st) { title = "بورتال Stalker"; lUrl.setText("رابط البورتال"); dlgUrl.setHint("http://portal.com:8080/c/"); }
+        else if (ln) { title = "رابط بث مباشر"; lUrl.setText("رابط القناة / الفيديو"); dlgUrl.setHint("http://.../live.m3u8"); }
+        else { title = "قائمة M3U"; lUrl.setText("رابط M3U أو ملف من الجهاز"); }
+        int ux = x ? View.VISIBLE : View.GONE, um = st ? View.VISIBLE : View.GONE;
+        v.findViewById(R.id.lUser).setVisibility(ux); dlgUser.setVisibility(ux);
+        v.findViewById(R.id.lPass).setVisibility(ux); dlgPass.setVisibility(ux);
+        v.findViewById(R.id.lMac).setVisibility(um); dlgMac.setVisibility(um);
+        View pickBtn = v.findViewById(R.id.dPick);
+        pickBtn.setVisibility(Playlist.M3U.equals(type) ? View.VISIBLE : View.GONE);
+        if (p != null) {
+            dlgName.setText(p.name); dlgUrl.setText(p.url);
+            dlgUser.setText(p.user); dlgPass.setText(p.pass); dlgMac.setText(p.mac);
+        } else if (st) dlgMac.setText("00:1A:79:");
+        pickBtn.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View z) { pick(); }
         });
         final AlertDialog d = new AlertDialog.Builder(this, Util.DLG)
-                .setTitle(p == null ? "إضافة قائمة جديدة" : "تعديل القائمة").setView(v)
+                .setTitle((p == null ? "إضافة " : "تعديل ") + title).setView(v)
                 .setPositiveButton("حفظ", null).setNegativeButton("إلغاء", null).create();
         d.setOnShowListener(new DialogInterface.OnShowListener() {
             public void onShow(DialogInterface di) {
                 d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View x) { if (save(p)) d.dismiss(); }
+                    public void onClick(View z) { if (save(p, type)) d.dismiss(); }
                 });
             }
         });
         d.show();
     }
 
-    private boolean save(Playlist p) {
+    /** Fills Xtream fields when the user pastes a full get.php / player_api.php link. */
+    private static String[] parseXtream(String url) {
+        try {
+            Uri u = Uri.parse(url);
+            String us = u.getQueryParameter("username"), pw = u.getQueryParameter("password");
+            if (us != null && pw != null) return new String[]{Xtream.base(url), us, pw};
+        } catch (Exception ignored) { }
+        return null;
+    }
+
+    private boolean save(Playlist p, String type) {
         String name = dlgName.getText().toString().trim();
         String url = dlgUrl.getText().toString().trim();
-        if (url.length() == 0) { Util.toast(this, "حط رابط القائمة أو اختر ملف"); return false; }
+        String user = dlgUser.getText().toString().trim();
+        String pass = dlgPass.getText().toString().trim();
+        String mac = dlgMac.getText().toString().trim();
+        if (url.length() == 0) { Util.toast(this, Playlist.M3U.equals(type) ? "حط رابط القائمة أو اختر ملف" : "حط الرابط"); return false; }
         if (!url.contains("://") && !url.startsWith("/")) url = "http://" + url;
-        if (name.length() == 0) name = "قائمة " + (items.size() + (p == null ? 1 : 0));
+        if (Playlist.XTREAM.equals(type)) {
+            String[] px = parseXtream(url);
+            if (px != null) { url = px[0]; if (user.length() == 0) user = px[1]; if (pass.length() == 0) pass = px[2]; }
+            else url = Xtream.base(url);
+            if (user.length() == 0 || pass.length() == 0) { Util.toast(this, "حط اسم المستخدم وكلمة المرور"); return false; }
+        } else if (Playlist.STALKER.equals(type)) {
+            mac = Stalker.normMac(mac);
+            if (!mac.matches("([0-9A-F]{2}:){5}[0-9A-F]{2}")) { Util.toast(this, "عنوان الماك غير صحيح"); return false; }
+        }
+        if (name.length() == 0) name = (Playlist.LINK.equals(type) ? "رابط " : "قائمة ") + (items.size() + (p == null ? 1 : 0));
         if (p == null) {
             p = new Playlist();
             p.id = String.valueOf(System.currentTimeMillis());
             items.add(p);
         } else {
             for (Playlist x : items) if (x.id.equals(p.id)) p = x;
-            if (!url.equals(p.url)) {
+            if (!url.equals(p.url) || !user.equals(p.user) || !pass.equals(p.pass) || !mac.equals(p.mac)) {
                 Loader.cacheFile(this, p).delete();
                 if (Repo.playlist != null && p.id.equals(Repo.playlist.id)) Repo.result = null;
             }
         }
+        p.type = type;
         p.name = name;
         p.url = url;
+        p.user = Playlist.XTREAM.equals(type) ? user : "";
+        p.pass = Playlist.XTREAM.equals(type) ? pass : "";
+        p.mac = Playlist.STALKER.equals(type) ? mac : "";
         Store.save(this, items);
         reload();
         if (url.startsWith("/") && Build.VERSION.SDK_INT >= 23
@@ -232,7 +296,8 @@ public class MainActivity extends Activity {
             Playlist p = items.get(pos);
             ((TextView) cv.findViewById(R.id.num)).setText(String.valueOf(pos + 1));
             ((TextView) cv.findViewById(R.id.title)).setText(p.name);
-            ((TextView) cv.findViewById(R.id.sub)).setText(p.isLocal() ? "ملف محلي من الجهاز" : p.url);
+            ((TextView) cv.findViewById(R.id.sub)).setText(p.subtitle());
+            ((TextView) cv.findViewById(R.id.type)).setText(p.typeLabel());
             return cv;
         }
     }

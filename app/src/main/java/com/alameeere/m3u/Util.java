@@ -1,5 +1,6 @@
 package com.alameeere.m3u;
 
+import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -20,5 +21,22 @@ public class Util {
         } catch (Exception e) {
             toast(c, "تعذر النسخ");
         }
+    }
+
+    /** Copies a channel link; Stalker channels are resolved to a real link first. */
+    public static void copyChannel(final Activity a, final Channel c) {
+        if (!Stalker.is(c.url)) { copy(a, c.url); return; }
+        if (c.play != null) { copy(a, c.play); return; }
+        toast(a, "جاري تجهيز الرابط…");
+        new Thread(new Runnable() {
+            public void run() {
+                String u;
+                try { u = Stalker.resolve(a, c.url); } catch (Exception e) { u = null; }
+                final String r = u;
+                a.runOnUiThread(new Runnable() {
+                    public void run() { if (r != null) copy(a, r); else toast(a, "تعذر تجهيز الرابط"); }
+                });
+            }
+        }).start();
     }
 }

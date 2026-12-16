@@ -119,7 +119,7 @@ public class PlayerActivity extends Activity {
         click(R.id.bList, new Runnable() { public void run() { openPanel(); } });
         click(R.id.bQuality, new Runnable() { public void run() { qualityDialog(); } });
         click(R.id.bResize, new Runnable() { public void run() { cycleResize(); } });
-        click(R.id.bCopy, new Runnable() { public void run() { if (cur != null) com.alameeere.m3u.Util.copy(PlayerActivity.this, cur.url); } });
+        click(R.id.bCopy, new Runnable() { public void run() { if (cur != null) com.alameeere.m3u.Util.copyChannel(PlayerActivity.this, cur); } });
         click(R.id.pPlaylists, new Runnable() { public void run() { showPlaylists(); } });
         click(R.id.pGroups, new Runnable() { public void run() { showGroups(); } });
 
@@ -178,18 +178,48 @@ public class PlayerActivity extends Activity {
         cur = l.get(i);
         name.setText(cur.name);
         sub.setText((i + 1) + " / " + l.size() + "   ·   " + (cur.group != null ? cur.group : Repo.playTitle));
-        plan = plan(cur.url);
         attempt = 0;
         retries = 0;
         player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
                 .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
-        start();
         showControls();
+        if (Stalker.is(cur.url)) {
+            final Channel target = cur;
+            player.stop();
+            target.play = null;
+            badge.setText("جاري تجهيز الرابط…");
+            loading.setVisibility(View.VISIBLE);
+            new Thread(new Runnable() {
+                public void run() {
+                    String u;
+                    try { u = Stalker.resolve(PlayerActivity.this, target.url); } catch (Exception e) { u = null; }
+                    final String res = u;
+                    runOnUiThread(new Runnable() {
+                        public void run() {
+                            if (isFinishing() || cur != target) return;
+                            if (res == null || res.length() == 0) {
+                                loading.setVisibility(View.GONE);
+                                showStatus("تعذر تجهيز رابط القناة من البورتال");
+                                return;
+                            }
+                            target.play = res;
+                            plan = plan(res);
+                            start();
+                        }
+                    });
+                }
+            }).start();
+            return;
+        }
+        cur.play = null;
+        plan = plan(cur.url);
+        start();
     }
 
     private void start() {
         h.removeCallbacks(retryRun);
         if (cur == null || player == null) return;
+        if (Stalker.is(cur.url) && cur.play == null) return;
         errorShown = false;
         status.setVisibility(View.GONE);
         badge.setText("جاري التحميل…");
@@ -239,7 +269,7 @@ public class PlayerActivity extends Activity {
                 .setReadTimeoutMs(20000)
                 .setDefaultRequestProperties(hd);
         DataSource.Factory ds = new DefaultDataSource.Factory(this, http);
-        MediaItem item = MediaItem.fromUri(Uri.parse(c.url));
+        MediaItem item = MediaItem.fromUri(Uri.parse(c.playUrl()));
         switch (type) {
             case T_HLS:
                 return new HlsMediaSource.Factory(ds)
@@ -431,7 +461,7 @@ public class PlayerActivity extends Activity {
         tAdapter.current = curIdx;
         tAdapter.set(l);
         pList.setAdapter(tAdapter);
-        pTitle.setText("قوائم M3U (" + panelPls.size() + ")");
+        pTitle.setText("قوائمي (" + panelPls.size() + ")");
         if (curIdx >= 0) pList.setSelection(curIdx);
         pList.requestFocus();
     }
@@ -528,7 +558,7 @@ public class PlayerActivity extends Activity {
                     case KeyEvent.KEYCODE_DPAD_CENTER:
                     case KeyEvent.KEYCODE_ENTER:
                     case KeyEvent.KEYCODE_NUMPAD_ENTER:
-                        if (errorShown) { attempt = 0; retries = 0; start(); }
+                        if (errorShown) { if (Stalker.is(cur.url)) playIndex(Repo.playIndex); else { attempt = 0; retries = 0; start(); } }
                         else { showControls(); bList.requestFocus(); }
                         return true;
                     case KeyEvent.KEYCODE_DPAD_LEFT:

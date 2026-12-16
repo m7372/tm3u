@@ -171,7 +171,7 @@ public class ChannelsActivity extends Activity {
         new AlertDialog.Builder(this, Util.DLG).setTitle(c.name)
                 .setItems(new String[]{"تشغيل", "نسخ الرابط"}, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
-                        if (w == 0) play(pos); else Util.copy(ChannelsActivity.this, c.url);
+                        if (w == 0) play(pos); else Util.copyChannel(ChannelsActivity.this, c);
                     }
                 }).show();
     }
