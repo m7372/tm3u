@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:layoutDirection="rtl" android:orientation="vertical" android:padding="24dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/logo" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:layout_marginStart="14dp" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="الأميري M3U" android:textColor="@color/gold" android:textSize="26sp" android:textStyle="bold" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="مشغل قوائم IPTV خفيف وسريع" android:textColor="@color/grey" android:textSize="13sp" />
+        </LinearLayout>
+        <Button android:id="@+id/btnUpdate" style="@style/Btn" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="تحديث التطبيق" />
+        <Button android:id="@+id/btnAdd" style="@style/Btn" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginStart="10dp"
+            android:background="@drawable/btn_gold" android:textColor="#000000" android:text="+ إضافة قائمة" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/count" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="18dp" android:textColor="#FFFFFF" android:textSize="17sp" android:textStyle="bold" />
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:layout_marginTop="8dp" android:background="@drawable/panel_bg">
+        <ListView android:id="@+id/list" style="@style/List" android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="match_parent"
+            android:gravity="center" android:lineSpacingExtra="6dp" android:padding="20dp"
+            android:text="ما عندك قوائم للحين\nاضغط (+ إضافة قائمة) وحط رابط M3U أو اختر ملف من جهازك"
+            android:textColor="@color/grey" android:textSize="16sp" />
+    </FrameLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="ضغطة مطوّلة أو زر القائمة بالريموت على أي قائمة = تعديل / نسخ الرابط / حذف"
+            android:textColor="@color/grey" android:textSize="12sp" />
+        <TextView android:id="@+id/ver" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/grey" android:textSize="12sp" />
+    </LinearLayout>
+</LinearLayout>

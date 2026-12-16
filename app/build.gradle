@@ -1,0 +1,65 @@
+plugins { id 'com.android.application' }
+
+def vc = (System.getenv('VERSION_CODE') ?: '1') as int
+
+android {
+    namespace 'com.alameeere.m3u'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.alameeere.m3u'
+        minSdk 21
+        targetSdk 34
+        versionCode vc
+        versionName "1.0.${vc}"
+        buildConfigField "String", "UPDATE_REPO", "\"m7372/tm3u\""
+        ndk { abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64' }
+    }
+
+    buildFeatures { buildConfig true }
+
+    signingConfigs {
+        if (System.getenv('KS_PATH')) {
+            release {
+                storeFile file(System.getenv('KS_PATH'))
+                storePassword System.getenv('KS_PASS')
+                keyAlias System.getenv('KS_ALIAS')
+                keyPassword System.getenv('KS_PASS')
+                storeType 'pkcs12'
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig System.getenv('KS_PATH') ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+def media3 = '1.4.1'
+dependencies {
+    implementation "androidx.media3:media3-exoplayer:$media3"
+    implementation "androidx.media3:media3-exoplayer-hls:$media3"
+    implementation "androidx.media3:media3-exoplayer-dash:$media3"
+    implementation "androidx.media3:media3-exoplayer-smoothstreaming:$media3"
+    implementation "androidx.media3:media3-exoplayer-rtsp:$media3"
+    implementation "androidx.media3:media3-datasource-rtmp:$media3"
+    implementation "androidx.media3:media3-ui:$media3"
+    implementation 'androidx.core:core:1.12.0'
+}

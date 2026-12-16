@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#000000" android:layoutDirection="rtl">
+
+    <androidx.media3.ui.PlayerView android:id="@+id/pv" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:focusable="false"
+        app:use_controller="false" app:surface_type="surface_view"
+        app:shutter_background_color="#000000" app:keep_content_on_player_reset="true" />
+
+    <ImageView android:id="@+id/wm" android:layout_width="96dp" android:layout_height="96dp"
+        android:layout_gravity="bottom|right" android:layout_margin="24dp" android:alpha="0.35"
+        android:src="@drawable/logo" />
+
+    <ProgressBar android:id="@+id/loading" android:layout_width="56dp" android:layout_height="56dp"
+        android:layout_gravity="center" android:indeterminateTint="@color/gold" />
+
+    <TextView android:id="@+id/status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:layout_marginTop="90dp" android:background="@drawable/badge"
+        android:gravity="center" android:lineSpacingExtra="4dp" android:padding="14dp"
+        android:textColor="#FFFFFF" android:textSize="16sp" android:visibility="gone" />
+
+    <LinearLayout android:id="@+id/top" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="top" android:background="@drawable/grad_top" android:orientation="vertical"
+        android:paddingLeft="24dp" android:paddingRight="24dp" android:paddingTop="18dp" android:paddingBottom="40dp">
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginEnd="300dp" android:singleLine="true" android:ellipsize="end"
+            android:textColor="#FFFFFF" android:textSize="22sp" android:textStyle="bold" />
+        <TextView android:id="@+id/sub" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginEnd="300dp" android:singleLine="true" android:ellipsize="end"
+            android:textColor="@color/gold" android:textSize="14sp" />
+    </LinearLayout>
+
+    <TextView android:id="@+id/badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="top|left" android:layout_margin="14dp" android:background="@drawable/badge"
+        android:paddingLeft="10dp" android:paddingRight="10dp" android:paddingTop="4dp" android:paddingBottom="4dp"
+        android:textColor="@color/gold" android:textDirection="ltr" android:textSize="13sp" android:textStyle="bold" />
+
+    <LinearLayout android:id="@+id/bottom" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="bottom" android:background="@drawable/grad_bottom" android:gravity="center"
+        android:orientation="horizontal" android:paddingTop="40dp" android:paddingBottom="22dp">
+        <Button android:id="@+id/bPrev" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="السابق" />
+        <Button android:id="@+id/bList" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="القوائم والمجموعات" />
+        <Button android:id="@+id/bQuality" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="الجودة" />
+        <Button android:id="@+id/bResize" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="تمديد" />
+        <Button android:id="@+id/bCopy" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="نسخ الرابط" />
+        <Button android:id="@+id/bNext" style="@style/Btn" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginEnd="6dp" android:text="التالي" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/panel" android:layout_width="400dp" android:layout_height="match_parent"
+        android:layout_gravity="start" android:background="@drawable/side_bg" android:orientation="vertical"
+        android:padding="12dp" android:visibility="gone">
+        <TextView android:id="@+id/pTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:singleLine="true" android:ellipsize="end" android:textColor="@color/gold"
+            android:textSize="18sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:orientation="horizontal">
+            <Button android:id="@+id/pPlaylists" style="@style/Btn" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="قوائم M3U" />
+            <Button android:id="@+id/pGroups" style="@style/Btn" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp" android:text="المجموعات" />
+        </LinearLayout>
+        <ListView android:id="@+id/pList" style="@style/List" android:layout_width="match_parent"
+            android:layout_height="0dp" android:layout_weight="1" />
+    </LinearLayout>
+</FrameLayout>

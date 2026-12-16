@@ -1,0 +1,6 @@
+-dontwarn org.checkerframework.**
+-dontwarn com.google.errorprone.**
+-dontwarn javax.annotation.**
+-dontwarn kotlin.**
+-keep class io.antmedia.rtmp_client.** { *; }
+-keep class net.butterflytv.rtmp_client.** { *; }
