@@ -14,6 +14,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URLDecoder;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -25,13 +26,39 @@ public class Loader {
     private static final long CACHE_MS = 6L * 3600 * 1000;
     private static final Pattern ATTR = Pattern.compile("([A-Za-z0-9_-]+)=\"([^\"]*)\"");
 
-    public static class Result {
+    /** One section: القنوات, الأفلام or المسلسلات. */
+    public static class Section {
         public final List<Channel> all = new ArrayList<>();
         public final LinkedHashMap<String, List<Channel>> groups = new LinkedHashMap<>();
+        /** Groups whose items are fetched only when opened (Stalker movies / series categories). */
+        public final HashMap<String, String> lazy = new HashMap<>();
+
+        public boolean isEmpty() { return groups.isEmpty(); }
+    }
+
+    public static class Result {
+        public final Section live = new Section(), movies = new Section(), series = new Section();
+        /** Live channels (used by the player's side panel). */
+        public final List<Channel> all = live.all;
+        public final LinkedHashMap<String, List<Channel>> groups = live.groups;
+
+        public Section get(String kind) {
+            if (Channel.MOVIE.equals(kind)) return movies;
+            if (Channel.SERIES.equals(kind)) return series;
+            return live;
+        }
+    }
+
+    private static String kindOf(Channel c) {
+        if (Channel.MOVIE.equals(c.kind) || Channel.SERIES.equals(c.kind)) return c.kind;
+        String u = c.url != null ? c.url.toLowerCase(Locale.US) : "";
+        if (u.startsWith(Media.XSERIES) || u.contains("/series/")) return Channel.SERIES;
+        if (u.contains("/movie/")) return Channel.MOVIE;
+        return Channel.LIVE;
     }
 
     public static File cacheFile(Context ctx, Playlist p) {
-        return new File(ctx.getFilesDir(), "pl_" + p.id + ".m3u");
+        return new File(ctx.getFilesDir(), "pl2_" + p.id + ".m3u");
     }
 
     public static Result load(Context ctx, Playlist p, boolean force) throws Exception {
@@ -153,10 +180,12 @@ public class Loader {
             if (c.ref == null) c.ref = ref;
             if (c.name == null || c.name.length() == 0) c.name = tail(c.url);
             if (c.group == null || c.group.length() == 0) c.group = (grp != null && grp.length() > 0) ? grp : NO_GROUP;
-            r.all.add(c);
-            List<Channel> g = r.groups.get(c.group);
-            if (g == null) { g = new ArrayList<>(); r.groups.put(c.group, g); }
-            g.add(c);
+            c.kind = kindOf(c);
+            Section sec = r.get(c.kind);
+            List<Channel> g = sec.groups.get(c.group);
+            if (g == null) { g = new ArrayList<>(); sec.groups.put(c.group, g); }
+            if (Stalker.isCategory(c.url)) sec.lazy.put(c.group, c.url);
+            else { sec.all.add(c); g.add(c); }
             pending = null; ua = null; ref = null; grp = null;
         }
         return r;
@@ -180,6 +209,7 @@ public class Loader {
             String v = m.group(2).trim();
             if (k.equals("group-title")) c.group = v;
             else if (k.equals("tvg-logo") || k.equals("logo")) c.logo = v;
+            else if (k.equals("tvg-type")) c.kind = v.toLowerCase(Locale.US);
             else if (k.equals("tvg-name")) { if (c.name.length() == 0) c.name = v; }
             else if (k.equals("user-agent") || k.equals("http-user-agent")) c.ua = v;
             else if (k.equals("referer") || k.equals("http-referrer") || k.equals("http-referer")) c.ref = v;

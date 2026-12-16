@@ -23,8 +23,13 @@ public class M3uWriter {
     }
 
     public void add(String name, String group, String logo, String url, String ua) throws IOException {
+        add(name, group, logo, url, ua, null);
+    }
+
+    public void add(String name, String group, String logo, String url, String ua, String kind) throws IOException {
         if (url == null || url.length() == 0) return;
         w.write("#EXTINF:-1");
+        if (kind != null) w.write(" tvg-type=\"" + kind + "\"");
         if (logo != null && logo.startsWith("http")) w.write(" tvg-logo=\"" + clean(logo) + "\"");
         w.write(" group-title=\"" + clean(group) + "\"," + clean(name).replace(',', ' ') + "\n");
         if (ua != null) w.write("#EXTVLCOPT:http-user-agent=" + ua + "\n");

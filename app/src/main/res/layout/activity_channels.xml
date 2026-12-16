@@ -17,6 +17,18 @@
             android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="تحديث القائمة" />
     </LinearLayout>
 
+    <LinearLayout android:id="@+id/tabs" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="10dp" android:orientation="horizontal" android:visibility="gone">
+        <Button android:id="@+id/tabLive" style="@style/Btn" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="📺 القنوات" android:nextFocusDown="@+id/groups" />
+        <Button android:id="@+id/tabMovies" style="@style/Btn" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="🎬 الأفلام"
+            android:nextFocusDown="@+id/groups" />
+        <Button android:id="@+id/tabSeries" style="@style/Btn" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="🎞️ المسلسلات"
+            android:nextFocusDown="@+id/groups" />
+    </LinearLayout>
+
     <TextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="6dp" android:textColor="@color/grey" android:textSize="13sp" />
     <ProgressBar android:id="@+id/prog" style="?android:attr/progressBarStyleHorizontal"
@@ -25,7 +37,7 @@
 
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:layout_marginTop="8dp" android:orientation="horizontal">
-        <ListView android:id="@+id/groups" style="@style/List" android:layout_width="0dp"
+        <ListView android:id="@id/groups" style="@style/List" android:layout_width="0dp"
             android:layout_height="match_parent" android:layout_weight="1" android:background="@drawable/panel_bg"
             android:choiceMode="singleChoice" android:nextFocusLeft="@+id/channels" />
         <ListView android:id="@+id/channels" style="@style/List" android:layout_width="0dp"
@@ -33,5 +45,5 @@
             android:background="@drawable/panel_bg" android:nextFocusRight="@id/groups" />
     </LinearLayout>
     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-        android:text="ضغطة مطوّلة على القناة = نسخ الرابط" android:textColor="@color/grey" android:textSize="12sp" />
+        android:id="@+id/hint" android:text="ضغطة مطوّلة على القناة = نسخ الرابط" android:textColor="@color/grey" android:textSize="12sp" />
 </LinearLayout>
