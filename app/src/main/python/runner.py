@@ -69,19 +69,17 @@ def _patch():
     socketserver.BaseServer._tm3u = True
 
     # Serve several requests at once, so one slow request never freezes the whole page.
-    import http.server  # noqa: F401  (load it before TCPServer is swapped below)
-    base_tcp = socketserver.TCPServer
-
-    class ThreadedTCP(socketserver.ThreadingMixIn, base_tcp):
-        daemon_threads = True
-        allow_reuse_address = True
-
-    socketserver.TCPServer = ThreadedTCP
+    # Methods are copied onto TCPServer itself (no class swap), so http.server and
+    # ThreadingHTTPServer keep working however the script imports them.
     try:
-        import http.server as hs
-        hs.HTTPServer = hs.ThreadingHTTPServer
-        hs.ThreadingHTTPServer.daemon_threads = True
-        hs.ThreadingHTTPServer.allow_reuse_address = True
+        tm = socketserver.ThreadingMixIn
+        tcp = socketserver.TCPServer
+        tcp.process_request = tm.process_request
+        tcp.process_request_thread = tm.process_request_thread
+        tcp.daemon_threads = True
+        tcp.block_on_close = False
+        tcp._threads = socketserver._NoThreads()
+        tcp.allow_reuse_address = True
     except Exception:
         pass
 
