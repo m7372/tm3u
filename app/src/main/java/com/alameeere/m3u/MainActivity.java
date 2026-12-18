@@ -105,7 +105,26 @@ public class MainActivity extends Activity {
             } catch (Exception e) { Util.toast(this, "تعذر فتح الرابط"); }
             return;
         }
+        if (Playlist.PY.equals(p.type)) { openPy(p); return; }
         startActivity(new Intent(this, ChannelsActivity.class).putExtra("id", p.id));
+    }
+
+    /** Python files that start their own web page open inside the app; the rest become channel lists. */
+    private void openPy(final Playlist p) {
+        new Thread(new Runnable() {
+            public void run() {
+                boolean server;
+                try { server = Py.isServer(Py.scriptFile(MainActivity.this, p)); } catch (Exception e) { server = false; }
+                final boolean s = server;
+                runOnUiThread(new Runnable() {
+                    public void run() {
+                        if (isFinishing()) return;
+                        if (s) startActivity(new Intent(MainActivity.this, WebActivity.class).putExtra("id", p.id));
+                        else startActivity(new Intent(MainActivity.this, ChannelsActivity.class).putExtra("id", p.id));
+                    }
+                });
+            }
+        }).start();
     }
 
     private void options(final int pos) {

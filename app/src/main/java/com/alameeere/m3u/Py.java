@@ -26,7 +26,7 @@ public class Py {
         public Output(String text) { super("ملف بايثون اشتغل بس ما طلع منه روابط"); this.text = text; }
     }
 
-    private static File scriptFile(Context ctx, Playlist p) throws IOException {
+    public static File scriptFile(Context ctx, Playlist p) throws IOException {
         String u = p.url;
         if (u.startsWith("file://")) return new File(Uri.parse(u).getPath());
         if (u.startsWith("/")) return new File(u);
@@ -69,11 +69,52 @@ public class Py {
         return r != null ? r.toString() : "";
     }
 
+    /** True when the script starts its own web page instead of printing links. */
+    public static boolean isServer(File script) {
+        try {
+            byte[] b = new byte[(int) Math.min(script.length(), 2_000_000)];
+            FileInputStream in = new FileInputStream(script);
+            int off = 0, n;
+            try { while (off < b.length && (n = in.read(b, off, b.length - off)) > 0) off += n; } finally { in.close(); }
+            String s = new String(b, 0, off, "UTF-8");
+            return s.contains("serve_forever") || s.contains("HTTPServer(") || s.contains("TCPServer(")
+                    || s.contains("app.run(") || s.contains("make_server(");
+        } catch (Exception e) { return false; }
+    }
+
+    private static PyObject runner(Context ctx) {
+        if (!Python.isStarted()) Python.start(new AndroidPlatform(ctx.getApplicationContext()));
+        return Python.getInstance().getModule("runner");
+    }
+
+    /** Starts a web-page script in the background and returns its address (or null with the output). */
+    public static synchronized String serve(Context ctx, File script, File work) throws Exception {
+        work.mkdirs();
+        PyObject r = runner(ctx);
+        r.callAttr("serve", script.getAbsolutePath(), work.getAbsolutePath());
+        String u = r.callAttr("wait_url", 25).toString();
+        if (u.length() == 0) {
+            String out = r.callAttr("output").toString();
+            r.callAttr("stop");
+            throw new Output(out);
+        }
+        return u;
+    }
+
+    public static String output(Context ctx) {
+        try { return runner(ctx).callAttr("output").toString(); } catch (Throwable e) { return ""; }
+    }
+
+    public static synchronized void stop(Context ctx) {
+        try { if (Python.isStarted()) runner(ctx).callAttr("stop"); } catch (Throwable ignored) { }
+    }
+
     public static File workDir(Context ctx, Playlist p) { return new File(ctx.getFilesDir(), "pywork_" + p.id); }
 
     /** Runs the script and writes the resulting playlist to dest. */
     public static void generate(Context ctx, Playlist p, File dest) throws Exception {
         File work = workDir(ctx, p);
+        if (isServer(scriptFile(ctx, p))) throw new IOException("هذا الملف يشغّل صفحة خاصة فيه، افتحه من الشاشة الرئيسية");
         String out = run(ctx, p, work);
         File tmp = new File(dest.getPath() + ".tmp");
 
