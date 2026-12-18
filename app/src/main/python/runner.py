@@ -69,6 +69,7 @@ def _patch():
     socketserver.BaseServer._tm3u = True
 
     # Serve several requests at once, so one slow request never freezes the whole page.
+    import http.server  # noqa: F401  (load it before TCPServer is swapped below)
     base_tcp = socketserver.TCPServer
 
     class ThreadedTCP(socketserver.ThreadingMixIn, base_tcp):
