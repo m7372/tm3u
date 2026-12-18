@@ -67,7 +67,22 @@ def _patch():
 
     socketserver.BaseServer.__init__ = init
     socketserver.BaseServer._tm3u = True
-    socketserver.TCPServer.allow_reuse_address = True
+
+    # Serve several requests at once, so one slow request never freezes the whole page.
+    base_tcp = socketserver.TCPServer
+
+    class ThreadedTCP(socketserver.ThreadingMixIn, base_tcp):
+        daemon_threads = True
+        allow_reuse_address = True
+
+    socketserver.TCPServer = ThreadedTCP
+    try:
+        import http.server as hs
+        hs.HTTPServer = hs.ThreadingHTTPServer
+        hs.ThreadingHTTPServer.daemon_threads = True
+        hs.ThreadingHTTPServer.allow_reuse_address = True
+    except Exception:
+        pass
 
 
 def serve(path, cwd):
