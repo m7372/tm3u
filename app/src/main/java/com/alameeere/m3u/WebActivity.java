@@ -234,7 +234,7 @@ public class WebActivity extends Activity {
         if (!sc.equals("http") && !sc.equals("https")) { countBlocked(); return true; }
         if (!main) return false;
         if (isLocal(u.getHost())) return false;
-        if (isMedia(u)) { addMedia(u.toString(), web.getUrl()); play(new ArrayList<>(media.keySet()).indexOf(u.toString())); return true; }
+        if (isMedia(u)) { addMedia(u.toString(), web.getUrl()); play(sorted().indexOf(u.toString())); return true; }
         countBlocked();
         return true;
     }
@@ -291,12 +291,26 @@ public class WebActivity extends Activity {
         return (q != null ? "جودة " + q : "رابط " + (i + 1)) + "  —  " + type + "  ·  " + host;
     }
 
+    private static int qOf(String url) {
+        Matcher m = Q.matcher(url);
+        return m.find() ? Integer.parseInt(m.group(1)) : 100000;
+    }
+
+    /** Found videos, lowest quality first. */
+    private List<String> sorted() {
+        List<String> l = new ArrayList<>(media.keySet());
+        java.util.Collections.sort(l, new java.util.Comparator<String>() {
+            public int compare(String a, String b) { return qOf(a) - qOf(b); }
+        });
+        return l;
+    }
+
     private void chooseMedia() {
-        final List<String> l = new ArrayList<>(media.keySet());
+        final List<String> l = sorted();
         if (l.isEmpty()) return;
         if (l.size() == 1) { play(0); return; }
         String[] names = new String[l.size()];
-        for (int i = 0; i < l.size(); i++) names[i] = label(l.get(i), i);
+        for (int i = 0; i < l.size(); i++) names[i] = label(l.get(i), i) + (i == 0 && qOf(l.get(0)) < 100000 ? "   (الأقل)" : "");
         new AlertDialog.Builder(this, Util.DLG).setTitle("اختر الفيديو / الجودة")
                 .setItems(names, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) { play(w); }
@@ -304,7 +318,7 @@ public class WebActivity extends Activity {
     }
 
     private void play(int idx) {
-        List<String> l = new ArrayList<>(media.keySet());
+        List<String> l = sorted();
         if (l.isEmpty()) return;
         if (idx < 0 || idx >= l.size()) idx = l.size() - 1;
         String title = web.getTitle() == null || web.getTitle().length() == 0 ? pl.name : web.getTitle();

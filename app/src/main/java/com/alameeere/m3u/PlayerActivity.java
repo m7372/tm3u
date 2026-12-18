@@ -181,7 +181,7 @@ public class PlayerActivity extends Activity {
         attempt = 0;
         retries = 0;
         player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon()
-                .clearOverridesOfType(C.TRACK_TYPE_VIDEO).build());
+                .clearOverridesOfType(C.TRACK_TYPE_VIDEO).setForceLowestBitrate(lowQ()).build());
         showControls();
         if (Stalker.is(cur.url)) {
             final Channel target = cur;
@@ -368,6 +368,9 @@ public class PlayerActivity extends Activity {
     }
 
     // ---------- quality menu ----------
+    /** Plays the lowest quality by default (fastest start, least buffering). */
+    private boolean lowQ() { return prefs == null || prefs.getBoolean("lowq", true); }
+
     private void qualityDialog() {
         final List<Tracks.Group> gs = new ArrayList<>();
         final List<Integer> idx = new ArrayList<>();
@@ -392,23 +395,28 @@ public class PlayerActivity extends Activity {
             }
         });
         Format curF = player.getVideoFormat();
-        String[] labels = new String[order.size() + 1];
-        labels[0] = "تلقائي (حسب سرعة النت)";
+        final boolean low = lowQ();
+        String[] labels = new String[order.size() + 2];
+        labels[0] = "أقل جودة دائماً" + (low ? "   ✓" : "");
+        labels[1] = "تلقائي (حسب سرعة النت)" + (low ? "" : "   ✓");
         for (int k = 0; k < order.size(); k++) {
             Format f = fs.get(order.get(k));
             String l = f.width > 0 ? qname(f.width, f.height) + "   " + f.width + "×" + f.height : "جودة " + (k + 1);
             int br = bitrate(f);
             if (br > 0) l += "   " + String.format(Locale.US, "%.1f Mbps", br / 1e6);
             if (curF != null && curF.width == f.width && curF.height == f.height && bitrate(curF) == br) l += "   (الحالية)";
-            labels[k + 1] = l;
+            labels[k + 2] = l;
         }
         new AlertDialog.Builder(this, com.alameeere.m3u.Util.DLG).setTitle("اختيار الجودة")
                 .setItems(labels, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         TrackSelectionParameters.Builder pb = player.getTrackSelectionParameters().buildUpon();
-                        if (w == 0) pb.clearOverridesOfType(C.TRACK_TYPE_VIDEO);
-                        else {
-                            int i = order.get(w - 1);
+                        if (w <= 1) {
+                            prefs.edit().putBoolean("lowq", w == 0).apply();
+                            pb.clearOverridesOfType(C.TRACK_TYPE_VIDEO).setForceLowestBitrate(w == 0);
+                        } else {
+                            pb.setForceLowestBitrate(false);
+                            int i = order.get(w - 2);
                             pb.setOverrideForType(new TrackSelectionOverride(gs.get(i).getMediaTrackGroup(), idx.get(i)));
                         }
                         player.setTrackSelectionParameters(pb.build());
